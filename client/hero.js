@@ -1,10 +1,10 @@
 // The struck coin on the front page: engraved rings and the "b" stem, lit by the pointer. One WebGL quad.
-window.startHero = function (cv) {
-  const gl = cv.getContext('webgl', { antialias: false });
+window.startHero = function (cv, manual) {
+  const gl = cv.getContext('webgl', { antialias: false, preserveDrawingBuffer: !!manual });
   if (!gl) return () => {};
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const fs = `precision highp float;
-uniform vec2 R;uniform float T;uniform vec2 M;
+uniform vec2 R;uniform float T;uniform vec2 M;uniform vec3 C;uniform float D;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+7.1;a*=.5;}return s;}
@@ -20,8 +20,8 @@ float weave(float a,float t,float N,float k,float px,float r,float w){
 float band(float r,float a,float b,float px){return smoothstep(a-px,a+px,r)*(1.-smoothstep(b-px,b+px,r));}
 void main(){
   float s=min(R.y,R.x*1.15);
-  vec2 p=(gl_FragCoord.xy-R*vec2(.5,.555))/s*2.;
-  float px=2./s;
+  vec2 p=(gl_FragCoord.xy-R*C.xy)/s*2./C.z;
+  float px=2./s/C.z;
   p*=mat2(1.,.03*M.x,.03*M.y,1.);
   float r=length(p),A=atan(p.y,p.x),a=A+T*.02,a2=A-T*.035;
   float crack=fb(p*2.6+3.)+.5*fb(p*9.);
@@ -45,16 +45,16 @@ void main(){
   g+=core*(.13+.20*crack)*(.7+.3*weave(a,(r-.17)/.133,30.,12.,px,r,.133));
   g+=band(r,.168,.172,px)*.6;
   // stem of the b
-  vec2 q2=p-vec2(-.400,.52);
-  float stem=smoothstep(.086+px,.086-px,abs(q2.x))*smoothstep(.315+px,.315-px,abs(q2.y))*step(.484,r);
+  vec2 q2=p-vec2(-.400,.415);
+  float stem=smoothstep(.086+px,.086-px,abs(q2.x))*smoothstep(.420+px,.420-px,abs(q2.y))*step(.484,r);
   float sw=max(ln(q2.y*150.+2.6*sin(q2.x*70.),px*330.),ln(q2.y*150.-2.6*sin(q2.x*70.),px*330.));
   g=mix(g,.10+.62*sw,stem);
-  g+=(1.-smoothstep(px,px*2.5,abs(abs(q2.x)-.086)))*step(abs(q2.y),.315)*step(.484,r)*.8;
+  g+=(1.-smoothstep(px,px*2.5,abs(abs(q2.x)-.086)))*step(abs(q2.y),.420)*step(.484,r)*.8;
   float lit=li*(.55+.6*crack)*split;
   vec3 deep=vec3(0.,.0,1.),hi=vec3(.62,.75,1.);
-  float v=g*lit;
+  float v=g*lit*D;
   vec3 c=mix(deep*.95+vec3(.05,.10,.0),hi,smoothstep(.35,1.25,v))*v*1.55;
-  glow=exp(-abs(r-.32)*7.)*step(.168,r)*.26*li+exp(-abs(r-.95)*14.)*.05*li;
+  glow=D*(exp(-abs(r-.32)*7.)*step(.168,r)*.26*li+exp(-abs(r-.95)*14.)*.05*li);
   c+=vec3(.02,.06,1.)*glow;
   c*=.94+.12*h(gl_FragCoord.xy+fract(T));
   c+=vec3(.0196,.0235,.0588);
@@ -67,7 +67,12 @@ void main(){
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.bindAttribLocation(pr, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(pr, 'p'), 2, gl.FLOAT, false, 0, 0);
-  const U = k => gl.getUniformLocation(pr, k), uR = U('R'), uT = U('T'), uM = U('M');
+  const U = k => gl.getUniformLocation(pr, k), uR = U('R'), uT = U('T'), uM = U('M'), uC = U('C'), uD = U('D');
+  gl.uniform3f(uC, .5, .555, 1); gl.uniform1f(uD, 1);
+  if (manual) return (t, mx, my, x, y, z, dim) => { // used to render stills and films
+    if (cv.width !== cv.clientWidth || cv.height !== cv.clientHeight) { cv.width = cv.clientWidth; cv.height = cv.clientHeight; gl.viewport(0, 0, cv.width, cv.height); }
+    gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, t); gl.uniform2f(uM, mx, my); gl.uniform3f(uC, x, y, z); gl.uniform1f(uD, dim); gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
   let m = [0, 0], to = [-.3, .5], raf, dead = false;
   const mv = e => { to = [e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2]; if (still) frame(0); };
   addEventListener('pointermove', mv);
