@@ -1,6 +1,6 @@
 # bORE
 
-**[borebase.xyz](https://borebase.xyz)**
+**[borebase.xyz](https://borebase.xyz)** · [X](https://x.com/bOREOnBase)
 
 A 5x5 virtual mining protocol on Base. Deploy ETH on a grid, one tile wins about every minute, and the miners on it earn bORE.
 
