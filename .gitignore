@@ -1,0 +1,10 @@
+node_modules/
+contracts/out/
+contracts/cache/
+.env
+*.key
+*.log
+# private launch notes and marketing material
+LAUNCH.md
+brand/
+_studio/

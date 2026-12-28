@@ -1,0 +1,12 @@
+[profile.default]
+src = "src"
+out = "out"
+test = "test"
+libs = []
+solc = "0.8.28"
+optimizer = true
+optimizer_runs = 800
+via_ir = true
+evm_version = "cancun"
+[fuzz]
+runs = 200

@@ -1,0 +1,19 @@
+{
+  "name": "bore",
+  "version": "1.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "node server/index.js",
+    "build": "forge build --root contracts",
+    "dev": "node test/dev.cjs",
+    "test": "forge test --root contracts"
+  },
+  "dependencies": {
+    "ethers": "6.13.4"
+  },
+  "description": "A 5x5 virtual mining protocol on Base",
+  "engines": {
+    "node": ">=20"
+  }
+}
