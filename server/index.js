@@ -25,7 +25,7 @@ let state = {
   live: false, chainId: CHAIN_ID, mine: MINE, token: TOKEN, buy: E.BUY_URL || '', block: 0, round: null, rounds: [], miners: [],
   supply: '0', total: '0', rewardPool: '0', mined: '0', reward: '0', motherlode: '0', treasury: '0', buried: '0', revenue: '0', unrefined: '0', costEma: '0',
   staked: '0', apr: 0, autos: 0, lodes: [], buybacks: [], price: { eth: 0, ore: 0, liquidity: 0, volume: 0 },
-  x: E.X_URL || 'https://x.com/bOREOnBase', github: E.GITHUB_URL || 'https://github.com/bOREBaseChain/bore',
+  x: E.X_URL || 'https://x.com/BoreOnBase', github: E.GITHUB_URL || 'https://github.com/bOREBaseChain/bore',
 };
 
 // ── index ─────────────────────────────────────────────────────────

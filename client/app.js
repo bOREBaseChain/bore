@@ -82,16 +82,18 @@ async function refresh() {
 // ── header ───────────────────────────────────────────────────────
 const path = () => location.pathname.replace(/\/$/, '') || '/';
 const links = [['/mine', 'Mine'], ['/stake', 'Stake'], ['/trade', 'Trade']];
+const SOC = () => [[S && S.x || 'https://x.com/BoreOnBase', 'x', 'X'], [S && S.github || 'https://github.com/bOREBaseChain/bore', 'github', 'GitHub']];
 function header() {
+  const soc = `<div class="soc">${SOC().map(([u, i, t]) => `<a href="${u}" target="_blank" rel="noopener" aria-label="bORE on ${t}" title="${t}">${ic(i)}</a>`).join('')}</div>`;
   const p = path(), home = p === '/';
   const nav = links.map(([h, t]) => `<a href="${h}" class="${p === h ? 'on' : ''}">${t}</a>`).join('');
   const more = `<button id="more" aria-label="More pages" aria-expanded="${ui.menu}" class="${/explore|learn|rewards/.test(p) ? 'on' : ''}"><svg class="i" style="font-size:19px"><use href="#i-menu"/></svg></button>`;
   const pr = S ? S.price : { eth: 0, ore: 0 };
   set($('#top'), `<a class="logo" href="/" aria-label="bORE home">bORE</a>` + (home
-    ? `<nav class="right" style="gap:10px">${nav}</nav>`
-    : `<nav>${nav}${more}</nav>${ui.menu ? '<div class="menu"><a href="/explore">Explore</a><a href="/learn">Learn</a><a href="/rewards">Rewards</a></div>' : ''}
+    ? `<nav class="right" style="gap:10px">${nav}</nav>${soc}`
+    : `<nav>${nav}${more}</nav>${ui.menu ? '<div class="menu"><a href="/explore">Explore</a><a href="/learn">Learn</a><a href="/rewards">Rewards</a>' + SOC().map(([u, , t]) => `<a class="sm" href="${u}" target="_blank" rel="noopener">${t}</a>`).join('') + '</div>' : ''}
   <div class="right">${pr.ore ? `<span class="px num">${ic('ore')} bORE <i>${usd(pr.ore)}</i></span>` : ''}${pr.eth ? `<span class="px num">${ic('eth')} ETH <i>${usd(pr.eth)}</i></span>` : ''}
-  <button class="pill" id="conn">${W.addr ? sh(W.addr) : 'Connect'}</button></div>`));
+  ${soc}<button class="pill" id="conn">${W.addr ? sh(W.addr) : 'Connect'}</button></div>`));
 }
 const foot = () => `<footer><a href="/learn/what-is-bore">About</a><a href="/learn/draw">The draw</a><a href="/learn/contracts">Contracts</a>${S && S.x ? `<a href="${S.x}">X</a>` : ''}${S && S.github ? `<a href="${S.github}">GitHub</a>` : ''}</footer>`;
 
